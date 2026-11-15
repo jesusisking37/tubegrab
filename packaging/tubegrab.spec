@@ -6,6 +6,7 @@ from PyInstaller.utils.hooks import collect_data_files, collect_submodules
 
 project_root = os.path.abspath(os.path.join(SPECPATH, ".."))
 icon_file = os.path.join(project_root, "packaging", "icon.ico")
+version_file = os.path.join(project_root, "packaging", "version_info.txt")
 
 datas = collect_data_files("yt_dlp")
 datas.append((icon_file, "packaging"))
@@ -31,21 +32,31 @@ pyz = PYZ(a.pure)
 exe = EXE(
     pyz,
     a.scripts,
-    a.binaries,
-    a.datas,
     [],
+    exclude_binaries=True,
     name="TubeGrab",
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
-    upx=True,
+    upx=False,
     upx_exclude=[],
     runtime_tmpdir=None,
     console=False,
     icon=icon_file,
+    version=version_file,
     disable_windowed_traceback=False,
     argv_emulation=False,
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
+)
+
+coll = COLLECT(
+    exe,
+    a.binaries,
+    a.datas,
+    strip=False,
+    upx=False,
+    upx_exclude=[],
+    name="TubeGrab",
 )

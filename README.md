@@ -28,9 +28,15 @@ TubeGrab does the boring setup for you. On Windows it downloads `yt-dlp` automat
 
 ### Windows
 
-1. Download `TubeGrab.exe` from the [Releases](../../releases) page.
-2. Double-click it. No installer, no Python needed.
+1. Download `TubeGrab-windows-x64.zip` from the [Releases](../../releases) page.
+2. Extract the zip, then run `TubeGrab.exe`. No installer, no Python needed.
 3. Paste a link and press **Download**.
+
+Each release also includes `SHA256SUMS.txt`. To check your download in PowerShell:
+
+```powershell
+Get-FileHash .\TubeGrab-windows-x64.zip -Algorithm SHA256
+```
 
 The first launch downloads `yt-dlp` into `%LOCALAPPDATA%\TubeGrab\bin`. `ffmpeg` is fetched automatically the first time a download needs it, which keeps the exe small and fast to start.
 
@@ -103,6 +109,26 @@ Everything lives under `%LOCALAPPDATA%\TubeGrab`, and your preferences are store
 
 You can force an update at any time with the **Update yt-dlp** link in the app.
 
+## Windows SmartScreen and antivirus warnings
+
+TubeGrab is unsigned and packages Python with PyInstaller, so Windows may show
+"Windows protected your PC" or an antivirus heuristic such as `Wacatac.B!ml`.
+The build is a normal folder app, not a self-extracting one-file exe, which
+avoids the most common false positive, but no unsigned Python app is guaranteed
+to avoid every scanner.
+
+If you trust the source and the checksum matches:
+
+- **SmartScreen:** click **More info**, then **Run anyway**.
+- **Defender quarantined it:** open Windows Security, go to **Protection
+  history**, find the item, and choose **Actions > Allow**. Do not disable
+  Defender globally.
+- **Report a false positive:** https://www.microsoft.com/en-us/wdsi/filesubmission
+
+The permanent fix is a code-signing certificate, which costs money. Until then,
+you can always build the app yourself from source, or test it in Windows Sandbox
+or a VM if you want to be extra careful.
+
 ## Build the Windows exe yourself
 
 On a Windows machine with Python 3.9+ installed:
@@ -111,7 +137,7 @@ On a Windows machine with Python 3.9+ installed:
 scripts\build_windows.bat
 ```
 
-The exe appears at `dist\TubeGrab.exe`. The underlying command is:
+The app appears at `dist\TubeGrab\TubeGrab.exe`, and the release zip contains that folder. The underlying command is:
 
 ```bat
 python -m pip install -r requirements-dev.txt

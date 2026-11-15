@@ -44,17 +44,29 @@ jobs:
           python -m pip install -r requirements-dev.txt
       - name: Check that the GUI imports
         run: python -c "import tubegrab.gui, tubegrab.cli; print('imports ok')"
-      - name: Build the exe
+      - name: Build the app
         run: python -m PyInstaller --noconfirm --clean packaging/tubegrab.spec
-      - name: Upload the exe
+      - name: Package the app
+        shell: pwsh
+        run: Compress-Archive -Path "dist/TubeGrab/*" -DestinationPath "dist/TubeGrab-windows-x64.zip" -Force
+      - name: Write checksums
+        shell: pwsh
+        run: |
+          $hash = (Get-FileHash "dist/TubeGrab-windows-x64.zip" -Algorithm SHA256).Hash.ToLower()
+          "$hash  TubeGrab-windows-x64.zip" | Set-Content -Encoding ascii "dist/SHA256SUMS.txt"
+      - name: Upload the build
         uses: actions/upload-artifact@v4
         with:
           name: TubeGrab-windows
-          path: dist/TubeGrab.exe
+          path: |
+            dist/TubeGrab-windows-x64.zip
+            dist/SHA256SUMS.txt
           if-no-files-found: error
-      - name: Attach the exe to a release
+      - name: Attach the build to a release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/TubeGrab.exe
+          files: |
+            dist/TubeGrab-windows-x64.zip
+            dist/SHA256SUMS.txt
           generate_release_notes: true

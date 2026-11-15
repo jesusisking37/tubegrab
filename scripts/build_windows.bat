@@ -30,7 +30,7 @@ python -m PyInstaller --noconfirm --clean packaging\tubegrab.spec
 if errorlevel 1 goto :failed
 
 echo.
-echo  Done! Your app is at dist\TubeGrab.exe
+echo  Done! Run dist\TubeGrab\TubeGrab.exe
 echo.
 pause
 exit /b 0
