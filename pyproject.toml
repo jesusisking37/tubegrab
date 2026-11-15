@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tubegrab"
+version = "0.1.0"
+description = "A friendly YouTube downloader: a welcoming Windows app and a clean Linux CLI."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "DanielGaming953" }]
+keywords = ["youtube", "downloader", "yt-dlp", "cli", "windows", "linux"]
+classifiers = [
+    "Environment :: Console",
+    "Environment :: Win32 (MS Windows)",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Video",
+]
+dependencies = [
+    "yt-dlp[default]>=2024.1.1",
+    "imageio-ffmpeg>=0.5.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "pyinstaller>=6",
+]
+
+[project.scripts]
+tubegrab = "tubegrab.cli:main"
+
+[project.gui-scripts]
+tubegrab-gui = "tubegrab.gui:main"
+
+[project.urls]
+Homepage = "https://github.com/DanielGaming953/tubegrab"
+
+[tool.setuptools]
+packages = ["tubegrab"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
