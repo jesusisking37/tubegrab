@@ -29,8 +29,13 @@ if errorlevel 1 goto :failed
 python -m PyInstaller --noconfirm --clean packaging\tubegrab.spec
 if errorlevel 1 goto :failed
 
+python -m PyInstaller --noconfirm --clean packaging\tubegrab-onefile.spec
+if errorlevel 1 goto :failed
+
 echo.
-echo  Done! Run dist\TubeGrab\TubeGrab.exe
+echo  Done!
+echo   Folder app:  dist\TubeGrab\TubeGrab.exe
+echo   Single file: dist\TubeGrab-onefile.exe
 echo.
 pause
 exit /b 0

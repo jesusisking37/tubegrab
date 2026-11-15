@@ -28,17 +28,19 @@ TubeGrab does the boring setup for you. On Windows it downloads `yt-dlp` automat
 
 ### Windows
 
-1. Download `TubeGrab-windows-x64.zip` from the [Releases](../../releases) page.
-2. Extract the zip, then run `TubeGrab.exe`. No installer, no Python needed.
-3. Paste a link and press **Download**.
+Pick one from the [Releases](../../releases) page:
+
+- **Single file:** download `TubeGrab-onefile.exe` and run it. This is the simplest option, but Windows is more likely to warn about it because it unpacks itself at startup.
+- **Folder app (recommended):** download `TubeGrab-windows-x64.zip`, extract it, then run `TubeGrab.exe`. Starts faster and avoids the most common antivirus false positive.
+
+No installer or Python is needed either way. The first launch downloads `yt-dlp` into `%LOCALAPPDATA%\TubeGrab\bin`. `ffmpeg` is fetched automatically the first time a download needs it.
 
 Each release also includes `SHA256SUMS.txt`. To check your download in PowerShell:
 
 ```powershell
-Get-FileHash .\TubeGrab-windows-x64.zip -Algorithm SHA256
+Get-FileHash .\TubeGrab-onefile.exe -Algorithm SHA256
 ```
 
-The first launch downloads `yt-dlp` into `%LOCALAPPDATA%\TubeGrab\bin`. `ffmpeg` is fetched automatically the first time a download needs it, which keeps the exe small and fast to start.
 
 ### Linux
 
@@ -113,9 +115,10 @@ You can force an update at any time with the **Update yt-dlp** link in the app.
 
 TubeGrab is unsigned and packages Python with PyInstaller, so Windows may show
 "Windows protected your PC" or an antivirus heuristic such as `Wacatac.B!ml`.
-The build is a normal folder app, not a self-extracting one-file exe, which
-avoids the most common false positive, but no unsigned Python app is guaranteed
-to avoid every scanner.
+The folder zip is much less likely to be flagged because it does not
+self-extract. The single-file `TubeGrab-onefile.exe` does self-extract to
+`%TEMP%` at launch, so antivirus tools are more likely to flag it. No unsigned
+Python app is guaranteed to avoid every scanner.
 
 If you trust the source and the checksum matches:
 
@@ -137,11 +140,17 @@ On a Windows machine with Python 3.9+ installed:
 scripts\build_windows.bat
 ```
 
-The app appears at `dist\TubeGrab\TubeGrab.exe`, and the release zip contains that folder. The underlying command is:
+This produces two builds:
+
+- Folder app: `dist\TubeGrab\TubeGrab.exe` (the release zip contains that folder)
+- Single file: `dist\TubeGrab-onefile.exe`
+
+The underlying commands are:
 
 ```bat
 python -m pip install -r requirements-dev.txt
 python -m PyInstaller --noconfirm --clean packaging\tubegrab.spec
+python -m PyInstaller --noconfirm --clean packaging\tubegrab-onefile.spec
 ```
 
 ## Put it on GitHub
@@ -156,14 +165,14 @@ gh auth login
 gh repo create tubegrab --public --source=. --push
 ```
 
-Every push runs the tests on Linux and builds `TubeGrab.exe` on Windows. Push a tag to publish a release with the exe attached:
+Every push runs the tests on Linux and builds both Windows variants. Push a tag to publish a release with both attached:
 
 ```bash
 git tag v0.1.0
 git push origin v0.1.0
 ```
 
-The workflow in `.github/workflows/build.yml` uses `softprops/action-gh-release` to attach `dist/TubeGrab.exe` to the release automatically.
+The workflow in `.github/workflows/build.yml` uses `softprops/action-gh-release` to attach the folder zip, the single-file exe, and checksums automatically.
 
 ## Project layout
 
@@ -174,7 +183,8 @@ tubegrab/deps.py           yt-dlp and ffmpeg discovery, download, and updates
 tubegrab/downloader.py     shared download engine and progress parsing
 tubegrab/gui.py            Windows-friendly Tkinter app
 tubegrab/cli.py            Linux-friendly command line interface
-packaging/tubegrab.spec    PyInstaller recipe
+packaging/tubegrab.spec    PyInstaller recipe for the folder app
+packaging/tubegrab-onefile.spec  PyInstaller recipe for the single-file exe
 packaging/icon.ico         app and window icon
 scripts/build_windows.bat  double-click Windows build
 tests/                     unit tests for the shared engine
