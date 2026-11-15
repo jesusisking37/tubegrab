@@ -47,7 +47,7 @@ jobs:
       - name: Build the folder app
         run: python -m PyInstaller --noconfirm --clean packaging/tubegrab.spec
       - name: Build the single-file app
-        run: python -m PyInstaller --noconfirm --clean packaging/tubegrab-onefile.spec
+        run: python -m PyInstaller --noconfirm --clean --distpath dist/single packaging/tubegrab-onefile.spec
       - name: Package the folder app
         shell: pwsh
         run: Compress-Archive -Path "dist/TubeGrab/*" -DestinationPath "dist/TubeGrab-windows-x64.zip" -Force
@@ -55,10 +55,10 @@ jobs:
         shell: pwsh
         run: |
           $zipHash = (Get-FileHash "dist/TubeGrab-windows-x64.zip" -Algorithm SHA256).Hash.ToLower()
-          $exeHash = (Get-FileHash "dist/TubeGrab-onefile.exe" -Algorithm SHA256).Hash.ToLower()
+          $exeHash = (Get-FileHash "dist/single/TubeGrab.exe" -Algorithm SHA256).Hash.ToLower()
           @(
             "$zipHash  TubeGrab-windows-x64.zip"
-            "$exeHash  TubeGrab-onefile.exe"
+            "$exeHash  TubeGrab.exe"
           ) | Set-Content -Encoding ascii "dist/SHA256SUMS.txt"
       - name: Upload the build
         uses: actions/upload-artifact@v4
@@ -66,7 +66,7 @@ jobs:
           name: TubeGrab-windows
           path: |
             dist/TubeGrab-windows-x64.zip
-            dist/TubeGrab-onefile.exe
+            dist/single/TubeGrab.exe
             dist/SHA256SUMS.txt
           if-no-files-found: error
       - name: Attach the build to a release
@@ -75,6 +75,6 @@ jobs:
         with:
           files: |
             dist/TubeGrab-windows-x64.zip
-            dist/TubeGrab-onefile.exe
+            dist/single/TubeGrab.exe
             dist/SHA256SUMS.txt
           generate_release_notes: true
