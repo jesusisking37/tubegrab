@@ -105,6 +105,8 @@ class TubeGrabApp(tk.Tk):
         self._ffmpeg: str | None = None
         self._busy = False
         self._ready = False
+        self._setting_up = False
+        self._pending_download = False
         self._saved_any = False
         self._last_folder: str | None = None
         self._current_title = ""
@@ -623,9 +625,6 @@ class TubeGrabApp(tk.Tk):
     def _on_download(self) -> None:
         if self._busy:
             return
-        if not self._ready:
-            self._set_status("Still getting things ready. One moment...", MUTED)
-            return
         urls = self._split_urls()
         if not urls:
             self._set_status(
@@ -639,6 +638,16 @@ class TubeGrabApp(tk.Tk):
                 "https://youtube.com/watch?v=...",
                 ERROR,
             )
+            return
+        if not self._ready:
+            self._pending_download = True
+            self._set_status(
+                "Getting things ready. Your download will start automatically.",
+                TEXT,
+            )
+            self.detail_var.set("This only takes a moment the first time.")
+            if not self._setting_up:
+                self._start_setup()
             return
         folder = self._output_dir()
         try:
@@ -813,8 +822,11 @@ class TubeGrabApp(tk.Tk):
         self.progress.configure(mode="determinate")
 
     def _start_setup(self) -> None:
+        if self._setting_up:
+            return
+        self._setting_up = True
         self._ready = False
-        self.download_btn.configure(state="disabled", text="Getting ready...")
+        self.download_btn.configure(state="normal", text="Download")
         self.retry_btn.pack_forget()
         self.open_btn.pack_forget()
         self.progress.configure(mode="determinate", maximum=100, value=0)
@@ -841,12 +853,17 @@ class TubeGrabApp(tk.Tk):
         ffmpeg: str | None,
         error: str | None,
     ) -> None:
+        self._setting_up = False
         if error or not command:
             self._ready = False
-            self.download_btn.configure(state="disabled", text="Download")
+            self._pending_download = False
+            self.download_btn.configure(state="normal", text="Download")
             self._set_status("I couldn't get yt-dlp ready.", ERROR)
             self.detail_var.set(
-                str(error or "Check your internet connection, then press Retry setup.")
+                str(
+                    error
+                    or "Check your internet connection, then press Download to retry."
+                )
             )
             self.progress.configure(value=0)
             self.retry_btn.pack(side="right", padx=(0, 14))
@@ -864,6 +881,9 @@ class TubeGrabApp(tk.Tk):
             )
         else:
             self.detail_var.set("Everything is ready. Paste a link to get started.")
+        if self._pending_download:
+            self._pending_download = False
+            self.after(50, self._on_download)
 
     def _update_ytdlp(self) -> None:
         if self._busy:

@@ -17,12 +17,12 @@ VSVersionInfo(
           [
             StringStruct('CompanyName', 'DanielGaming953'),
             StringStruct('FileDescription', 'TubeGrab - friendly YouTube downloader'),
-            StringStruct('FileVersion', '0.1.1'),
+            StringStruct('FileVersion', '0.1.2'),
             StringStruct('InternalName', 'TubeGrab'),
             StringStruct('LegalCopyright', 'MIT License'),
             StringStruct('OriginalFilename', 'TubeGrab.exe'),
             StringStruct('ProductName', 'TubeGrab'),
-            StringStruct('ProductVersion', '0.1.1')
+            StringStruct('ProductVersion', '0.1.2')
           ]
         )
       ]
