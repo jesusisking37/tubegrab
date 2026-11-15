@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 import os
-import re
 import shutil
+import ssl
+import json
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -55,6 +57,44 @@ def _user_agent() -> str:
     return f"{__version__} (TubeGrab)"
 
 
+def _ssl_contexts() -> list[ssl.SSLContext]:
+    contexts: list[ssl.SSLContext] = []
+    try:
+        import truststore
+
+        contexts.append(truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT))
+    except Exception:
+        pass
+    try:
+        import certifi
+
+        contexts.append(ssl.create_default_context(cafile=certifi.where()))
+    except Exception:
+        pass
+    contexts.append(ssl.create_default_context())
+    return contexts
+
+
+def _open_url(url, timeout: int, method: str | None = None):
+    last_error: Exception | None = None
+    for context in _ssl_contexts():
+        request = urllib.request.Request(
+            url,
+            method=method,
+            headers={"User-Agent": _user_agent()},
+        )
+        try:
+            return urllib.request.urlopen(request, timeout=timeout, context=context)
+        except (ssl.SSLError, urllib.error.URLError) as exc:
+            last_error = exc
+            detail = str(exc).lower()
+            if "certificate" not in detail and "ssl" not in detail:
+                raise
+    if last_error is not None:
+        raise last_error
+    raise RuntimeError("Couldn't open a connection.")
+
+
 def _run_version(path: Path) -> str | None:
     try:
         result = subprocess.run(
@@ -84,10 +124,9 @@ def download_file(
 ) -> Path:
     destination.parent.mkdir(parents=True, exist_ok=True)
     partial = destination.with_suffix(destination.suffix + ".part")
-    request = urllib.request.Request(url, headers={"User-Agent": _user_agent()})
     reported = 0
     try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
+        with _open_url(url, timeout) as response:
             total = int(response.headers.get("Content-Length") or 0)
             done = 0
             with partial.open("wb") as handle:
@@ -110,15 +149,13 @@ def download_file(
 
 
 def latest_ytdlp_version(timeout: int = 10) -> str | None:
-    request = urllib.request.Request(
-        YTDLP_RELEASE_URL,
-        method="HEAD",
-        headers={"User-Agent": _user_agent()},
-    )
-    with urllib.request.urlopen(request, timeout=timeout) as response:
-        final_url = response.geturl()
-    match = re.search(r"/download/([^/]+)/", final_url)
-    return match.group(1) if match else None
+    with _open_url(
+        "https://api.github.com/repos/yt-dlp/yt-dlp/releases/latest",
+        timeout,
+    ) as response:
+        data = json.load(response)
+    tag = str(data.get("tag_name") or "").strip()
+    return tag or None
 
 
 def _update_check_file() -> Path:

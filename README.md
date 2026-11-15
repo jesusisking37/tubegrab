@@ -188,8 +188,8 @@ Click **Update yt-dlp** in the app, or run `tubegrab --update`. YouTube changes 
 **Windows says the app can't be verified.**
 The exe is unsigned, so SmartScreen may warn you. Choose **More info** then **Run anyway**, or build it yourself with the script above.
 
-**Audio conversion fails on Linux.**
-Install `ffmpeg` with your package manager. `tubegrab` will tell you when it is missing.
+**Setup says the certificate could not be verified.**
+Update to TubeGrab 0.1.3 or newer. It uses the Windows certificate store plus a bundled CA list. On Linux, make sure `ca-certificates` is installed.
 
 **Downloads land in the wrong place.**
 Use the **Change** button in the app, or pass `-o /path/to/folder` on Linux.

@@ -9,9 +9,16 @@ icon_file = os.path.join(project_root, "packaging", "icon.ico")
 version_file = os.path.join(project_root, "packaging", "version_info.txt")
 
 datas = collect_data_files("yt_dlp")
+datas += collect_data_files("certifi")
 datas.append((icon_file, "packaging"))
 
-hiddenimports = ["tubegrab.gui", "tubegrab.cli", "tubegrab.ytdlp_entry"]
+hiddenimports = [
+    "tubegrab.gui",
+    "tubegrab.cli",
+    "tubegrab.ytdlp_entry",
+    "certifi",
+    "truststore",
+]
 hiddenimports += collect_submodules("yt_dlp")
 
 a = Analysis(

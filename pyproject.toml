@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tubegrab"
-version = "0.1.2"
+version = "0.1.3"
 description = "A friendly YouTube downloader: a welcoming Windows app and a clean Linux CLI."
 readme = "README.md"
 requires-python = ">=3.9"
@@ -24,6 +24,8 @@ classifiers = [
 dependencies = [
     "yt-dlp[default]>=2024.1.1",
     "imageio-ffmpeg>=0.5.1",
+    "certifi>=2024.2.2",
+    "truststore>=0.9.0; python_version >= '3.10'",
 ]
 
 [project.optional-dependencies]
