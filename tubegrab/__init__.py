@@ -2,4 +2,4 @@
 
 APP_NAME = "TubeGrab"
 APP_TAGLINE = "Downloads, minus the fuss."
-__version__ = "0.1.5"
+__version__ = "0.1.6"

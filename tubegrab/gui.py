@@ -208,7 +208,7 @@ class TubeGrabApp(tk.Tk):
         )
         tk.Label(
             header,
-            text="Paste a link, choose a format, and we'll take care of the rest.",
+            text="Paste one or more links, choose a format, and we'll take care of the rest.",
             bg=BG,
             fg=MUTED,
             font=self.font_tagline,
@@ -219,7 +219,7 @@ class TubeGrabApp(tk.Tk):
         inner = tk.Frame(card, bg=CARD)
         inner.pack(fill="both", expand=True, padx=26, pady=22)
 
-        ttk.Label(inner, text="YouTube link", style="CardHeading.TLabel").pack(anchor="w")
+        ttk.Label(inner, text="YouTube links", style="CardHeading.TLabel").pack(anchor="w")
         link_row = tk.Frame(inner, bg=CARD)
         link_row.pack(fill="x", pady=(6, 16))
         self.url_var = tk.StringVar()
@@ -552,7 +552,7 @@ class TubeGrabApp(tk.Tk):
         )
 
     def _split_urls(self) -> list[str]:
-        raw = self.url_var.get().replace(",", " ").split()
+        raw = self.url_var.get().replace(",", " ").replace(";", " ").split()
         urls: list[str] = []
         for item in raw:
             item = item.strip()
@@ -572,8 +572,14 @@ class TubeGrabApp(tk.Tk):
         if not text:
             self._set_status("There was nothing to paste. Copy a link first.", ACCENT_DARK)
             return
-        self.url_var.set(text)
-        self._set_status("Link pasted. Hit Download when you're ready.", TEXT)
+        links = text.replace(",", " ").replace(";", " ").split()
+        self.url_var.set(" ".join(links))
+        if len(links) > 1:
+            self._set_status(
+                f"{len(links)} links pasted. Hit Download to grab them all.", TEXT
+            )
+        else:
+            self._set_status("Link pasted. Hit Download when you're ready.", TEXT)
 
     def _choose_folder(self) -> None:
         current = self._output_dir()
